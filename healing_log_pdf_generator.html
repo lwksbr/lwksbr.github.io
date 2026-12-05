@@ -32,7 +32,7 @@ button{border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:point
   <div class="grid">
     <div class="field"><label for="healerChoice">Healer name</label>
       <select id="healerChoice" required>
-        <option value="">Select healer</option><option>Namita Kothari</option><option>Mamta Harlalka</option><option>Smarita Sen</option><option>Pinky Jain</option><option>Fatima Dhar Saikia</option><option>Ashalata Besi</option><option value="Other">Other</option>
+        <option value="">Select healer</option><option>Namita Kothari</option><option>Mamta Harlalka</option><option>Smarita Sen</option><option>Pinky Jain</option><option>Ashalata Besi</option><option value="Other">Other</option>
       </select>
       <input id="healer" class="hidden" minlength="3" maxlength="30" placeholder="Enter healer's full name (3–30 characters)" aria-describedby="healerStatus">
       <div id="healerStatus" class="status" aria-live="polite">Select a healer from the list.</div>
@@ -149,6 +149,7 @@ const healerSheets={
  'Mamta Harlalka':'https://docs.google.com/spreadsheets/d/1Ujd9lAAU0xNCjn-taCzB7Qcv9W_Y2cWHhP_ALr2gJDg/edit?usp=sharing',
  'Smarita Sen':'https://docs.google.com/spreadsheets/d/1YWhyQXZVPgb5o7yXxfAJoeZRjQ1Np2OQL9_X-Qtn1w0/edit?usp=sharing',
  'Pinky Jain':'https://docs.google.com/spreadsheets/d/1ojlJpQSHKu122OPYQ10p5syxZ2hfXzhZWZkOFRLoezQ/edit?usp=sharing'
+ 'Ashalata Besi':'https://docs.google.com/spreadsheets/d/1oJMFnviLaej4_-0v3MJfNCoNdOH-_3jXPrzZqbN9fC8/edit?usp=sharing'
 };
 function updateHealerChoice(){
  const choice=$('healerChoice').value, custom=$('healer');
