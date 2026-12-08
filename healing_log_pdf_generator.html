@@ -148,7 +148,7 @@ const healerSheets={
  'Namita Kothari':'https://docs.google.com/spreadsheets/d/1QL9rqDNKH7e2IMFoJc2mLmT29ebqWnhYV_iKoKXTp90/edit?usp=sharing',
  'Mamta Harlalka':'https://docs.google.com/spreadsheets/d/1Ujd9lAAU0xNCjn-taCzB7Qcv9W_Y2cWHhP_ALr2gJDg/edit?usp=sharing',
  'Smarita Sen':'https://docs.google.com/spreadsheets/d/1YWhyQXZVPgb5o7yXxfAJoeZRjQ1Np2OQL9_X-Qtn1w0/edit?usp=sharing',
- 'Pinky Jain':'https://docs.google.com/spreadsheets/d/1ojlJpQSHKu122OPYQ10p5syxZ2hfXzhZWZkOFRLoezQ/edit?usp=sharing'
+ 'Pinky Jain':'https://docs.google.com/spreadsheets/d/1ojlJpQSHKu122OPYQ10p5syxZ2hfXzhZWZkOFRLoezQ/edit?usp=sharing',
  'Ashalata Besi':'https://docs.google.com/spreadsheets/d/1oJMFnviLaej4_-0v3MJfNCoNdOH-_3jXPrzZqbN9fC8/edit?usp=sharing'
 };
 function updateHealerChoice(){
@@ -174,9 +174,27 @@ function parseDate(v){
  if(v instanceof Date && !isNaN(v)) return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
  if(typeof v==='number' && window.XLSX && XLSX.SSF){const d=XLSX.SSF.parse_date_code(v);if(d)return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`}
  const s=String(v??'').trim(); if(!s)return '';
- let m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/); if(m)return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
- m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);if(m){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;let day=a,mon=b;if(a<=12&&b>12){day=b;mon=a}else if(a<=12&&b<=12){day=a;mon=b}return `${y}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
+ let m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/); if(m){const y=+m[1],mon=+m[2],day=+m[3];if(mon<1||mon>12||day<1||day>new Date(y,mon,0).getDate())return '';return `${y}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
+ m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);if(m){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;if(a<1||a>31||b<1||b>31)return '';let day,mon;if(a>12&&b<=12){day=a;mon=b}else if(b>12&&a<=12){day=b;mon=a}else if(a<=12&&b<=12)throw new Error(`Ambiguous date "${s}". Use YYYY-MM-DD (for example, 2026-04-03).`);else return '';if(day>new Date(y,mon,0).getDate())return '';return `${y}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
  const d=new Date(s);if(!isNaN(d))return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return '';
+}
+function parseDelimited(text,delimiter){
+ const matrix=[];let row=[],field='',quoted=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(quoted){if(ch==='"'&&text[i+1]==='"'){field+='"';i++}else if(ch==='"')quoted=false;else field+=ch}
+  else if(ch==='"'&&field==='')quoted=true;
+  else if(ch===delimiter){row.push(field);field=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(field);matrix.push(row);row=[];field=''}
+  else field+=ch;
+ }
+ if(quoted)throw new Error('CSV contains an unclosed quoted field.');
+ if(field!==''||row.length){row.push(field);matrix.push(row)}
+ return matrix;
+}
+function delimitedMatrix(text){
+ const firstLine=(text.split(/\r?\n/,1)[0]||'');let tabs=0,commas=0,quoted=false;
+ for(let i=0;i<firstLine.length;i++){if(firstLine[i]==='"'){if(quoted&&firstLine[i+1]==='"'){i++;continue}quoted=!quoted}else if(!quoted){if(firstLine[i]==='\t')tabs++;else if(firstLine[i]===',')commas++}}
+ return parseDelimited(text,tabs>commas?'\t':',');
 }
 function readMatrix(matrix){
  if(!matrix||!matrix.length)throw new Error('No rows found.');
@@ -229,13 +247,13 @@ $('file').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
   let matrix;
-  if(/\.csv$/i.test(f.name)){const text=await f.text();matrix=text.trim().split(/\r?\n/).map(line=>line.split('\t').length>1?line.split('\t'):line.split(','));}
+  if(/\.csv$/i.test(f.name)){matrix=delimitedMatrix(await f.text());}
   else {if(!window.XLSX)throw new Error('Excel reader did not load. Check internet connection or upload CSV.');const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});matrix=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true});}
   const imported=addRows(readMatrix(matrix));if(imported){setStatus('importStatus',`${$('importStatus').textContent} Source: ${f.name}. Please check dates and patient names.`);$('file').value='';}
  }catch(err){setStatus('importStatus','Import error: '+err.message)}
 });
 $('importBtn').addEventListener('click',()=>{
- try{const raw=$('paste').value.trim();if(!raw)throw new Error('Paste your data first.');const matrix=raw.split(/\r?\n/).map(line=>line.includes('\t')?line.split('\t'):line.split(','));if(addRows(readMatrix(matrix))){$('paste').value='';$('file').value='';}}
+ try{const raw=$('paste').value.trim();if(!raw)throw new Error('Paste your data first.');const matrix=delimitedMatrix(raw);if(addRows(readMatrix(matrix))){$('paste').value='';$('file').value='';}}
  catch(err){setStatus('importStatus','Import error: '+err.message)}
 });
 $('sampleBtn').addEventListener('click',()=>{addRows([{date:`${$('year').value}-${$('month').value}-03`,name:'Patient A',count:2,rate:500},{date:`${$('year').value}-${$('month').value}-12`,name:'Patient B',count:3,rate:400},{date:`${$('year').value}-${$('month').value}-12`,name:'Patient A',count:1,rate:500}]);setStatus('importStatus','Sample rows added. Delete these before using real reports.')});
