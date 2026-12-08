@@ -706,6 +706,22 @@ h1 span {
 
 }
 
+/* Customer agreement fields */
+.customer-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:0 0 22px}
+.customer-fields label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#51465e}
+.customer-fields input,.customer-fields select{width:100%;padding:11px;border:1px solid #cfc4dc;border-radius:8px;font:inherit;color:#2d2636;background:#fff}
+#amount[readonly]{background:#f8f5fb;font-weight:700;color:#000!important}
+.agreement-action{margin:18px 0;text-align:center}
+.agreement-action button,.print-agreement{border:0;border-radius:9px;padding:12px 18px;background:#8062a8;color:#fff;font:700 15px Arial,Helvetica,sans-serif;cursor:pointer}
+.agreement-action button:disabled{opacity:.5;cursor:not-allowed}
+#amount[readonly]{color:#000!important}
+.down-payment-error{display:block;margin-top:6px;color:#b42318;font-size:12px;line-height:1.4;font-weight:400}
+.down-payment-error:empty{display:none}
+.admin-access{text-align:center;margin:26px auto 8px}
+.admin-mode-button{padding:9px 15px;border:1px solid #d9cce8;border-radius:8px;background:#eee7f6;color:#503b6e;font:700 13px Arial,Helvetica,sans-serif;cursor:pointer}
+.admin-months-control{display:block;max-width:320px;margin:12px auto 0;color:#51465e;font-size:13px;font-weight:700}
+.admin-months-control select{display:block;width:100%;margin-top:6px;padding:9px;border:1px solid #cfc4dc;border-radius:8px;background:#fff;color:#2d2636;font:inherit}
+.admin-months-control[hidden]{display:none!important}
 </style>
 </head>
 
@@ -750,7 +766,7 @@ h1 span {
 
     <p class="hero-text">
       Enter the amount you wish to pay and view the
-      available installment options for 3 to 9 months.
+      available installment options for 2 to 4 months.
 	  <br>
 	  Provided by M/S Lightworkers Brahamaputra
     </p>
@@ -765,18 +781,22 @@ h1 span {
   <section class="emi-card">
 
 
+    <div class="customer-fields" aria-label="Customer and payment details">
+      <label for="customerName">Name<input id="customerName" type="text" maxlength="80" autocomplete="name" placeholder="Customer name" required></label>
+      <label for="totalAmount">Total Amount (₹)<input id="totalAmount" type="number" min="1" step="1" placeholder="Enter total amount" required></label>
+      <label for="downPayment">Down-payment Amount (₹)<input id="downPayment" type="number" min="0" step="1" value="0" required><span id="downPaymentError" class="down-payment-error" role="alert"></span></label>
+      <label for="serviceName">Service<input id="serviceName" type="text" maxlength="100" placeholder="Service / product" required></label>
+<label for="agreementMonths">EMI Number of Months<select id="agreementMonths"><option value="2">2 Months</option><option value="3" selected>3 Months</option><option value="4">4 Months</option></select></label>
+    </div>
     <!-- AMOUNT -->
 
     <div class="amount-section">
 
       <div class="section-title">
-        Enter Payment Amount
+        Principal Amount after Down-payment
       </div>
 
-      <p class="amount-description">
-        Enter the total amount for which you would like
-        to calculate the EMI.
-      </p>
+      <p class="amount-description">Principal is calculated as total amount minus down-payment. EMI is calculated on this principal.</p>
 
       <div class="amount-input-wrapper">
 
@@ -789,7 +809,8 @@ h1 span {
           min="1"
           step="1"
           inputmode="numeric"
-          aria-label="Payment amount"
+          aria-label="Principal amount"
+          readonly
         >
 
       </div>
@@ -816,6 +837,10 @@ h1 span {
 
         <tbody id="emiTableBody">
 
+          <tr>
+            <td>2 Months</td>
+            <td class="emi-value">₹0</td>
+          </tr>
           <tr>
             <td>3 Months</td>
             <td class="emi-value">₹0</td>
@@ -858,6 +883,7 @@ h1 span {
     </div>
 
 
+      <div class="agreement-action"><button type="button" id="prepareAgreement" disabled>Review Terms &amp; Print Agreement</button><p id="agreementStatus" class="amount-description" aria-live="polite">Enter the customer name, service, and amounts to prepare the agreement.</p></div>
     <!-- TERMS -->
 
     <div class="terms-note">
@@ -996,6 +1022,7 @@ h1 span {
   </section>
 
 
+<section class="admin-access" aria-label="Administrator access"><button type="button" id="adminModeButton" class="admin-mode-button">Admin Mode</button><label id="adminMonthsControl" class="admin-months-control" for="adminVisibleMonths" hidden>Show EMI options up to<select id="adminVisibleMonths"><option value="2">2 Months</option><option value="3">3 Months</option><option value="4">4 Months</option><option value="5">5 Months</option><option value="6" selected>6 Months</option><option value="7">7 Months</option><option value="8">8 Months</option><option value="9">9 Months</option><option value="10">10 Months</option><option value="11">11 Months</option><option value="12">12 Months</option></select></label></section>
 </main>
 
 
@@ -1007,7 +1034,7 @@ h1 span {
   Excel formula:
 
   =CEILING.MATH(
-      B2 * (1 + (months - 3) * 1% + 5%),
+      B2 * (1 + MAX(0, months - 3) * 1% + 5%),
       months
    ) / months
 
@@ -1052,24 +1079,24 @@ function calculateEMI() {
 
   emiValues.forEach(function(cell, index) {
 
-    const months = index + 3;
+    const months = index + 2;
 
 
     /*
       Excel:
 
-      B2 * (1 + (months - 3) * 1% + 5%)
+      B2 * (1 + MAX(0, months - 3) * 1% + 5%)
 
       Equivalent JavaScript:
 
-      amount * (1 + (months - 3) * 0.01 + 0.05)
+      amount * (1 + Math.max(0, months - 3) * 0.01 + 0.05)
     */
 
     const totalAmount =
       amount *
       (
         1 +
-        (months - 3) * 0.01 +
+        Math.max(0, months - 3) * 0.01 +
         0.05
       );
 
@@ -1124,6 +1151,37 @@ calculateEMI();
 </script>
 
 
+<script>
+(function(){
+ const name=document.getElementById('customerName'),service=document.getElementById('serviceName'),total=document.getElementById('totalAmount'),down=document.getElementById('downPayment'),downPaymentError=document.getElementById('downPaymentError'),principal=document.getElementById('amount'),monthsSelect=document.getElementById('agreementMonths'),button=document.getElementById('prepareAgreement'),status=document.getElementById('agreementStatus'),adminButton=document.getElementById('adminModeButton'),adminMonthsControl=document.getElementById('adminMonthsControl'),adminMonthsSelect=document.getElementById('adminVisibleMonths');
+ let adminMode=false;
+ const money=n=>Math.round(n).toLocaleString('en-IN');
+ function ceilingMath(n,s){return Math.ceil(n/s)*s}
+ [...document.querySelectorAll('#emiTableBody tr')].forEach((row,index)=>{const m=index+2;row.dataset.months=String(m);row.hidden=m>4});
+ function recalculate(){
+  const t=Number(total.value),d=Number(down.value),p=t-d,minimumDownPayment=Number.isFinite(t)&&t>0?Math.ceil(t*0.5):0;
+  const belowMinimum=!adminMode&&minimumDownPayment>0&&Number.isFinite(d)&&d<minimumDownPayment;
+  downPaymentError.textContent=belowMinimum?`Down-payment must be at least ₹${minimumDownPayment.toLocaleString('en-IN')} (50%, rounded up to the nearest rupee). Please enter this minimum or contact admin to know more.`:String();
+  const valid=name.value.trim().length>0&&service.value.trim().length>0&&Number.isFinite(t)&&t>0&&Number.isFinite(d)&&d>=0&&d<t&&(adminMode||d>=minimumDownPayment);
+  principal.value=valid?String(p):'';
+  document.querySelectorAll('.emi-value').forEach((cell,index)=>{const m=Number(cell.closest('tr').dataset.months||index+2),rate=5+Math.max(0,m-3),payable=valid?ceilingMath(p*(1+rate/100),m):0;cell.textContent='₹'+money(valid?payable/m:0)});
+  button.disabled=!valid;
+  status.textContent=valid?'Choose a tenure, then review the terms and print the agreement.':'Enter a name, service, total amount, and a down-payment smaller than the total.';
+ }
+ [name,service,total,down,monthsSelect].forEach(el=>{el.addEventListener('input',recalculate);el.addEventListener('change',recalculate)});
+ function updateAdminMonths(){
+  const maxMonths=Number(adminMonthsSelect.value),currentTenure=Number(monthsSelect.value)||3;
+  document.querySelectorAll('#emiTableBody tr').forEach(row=>{row.hidden=Number(row.dataset.months)>maxMonths});
+  monthsSelect.innerHTML='';
+  for(let m=2;m<=maxMonths;m++){const option=document.createElement('option');option.value=String(m);option.textContent=m+' Months';monthsSelect.appendChild(option)}
+  monthsSelect.value=String(currentTenure<=maxMonths?currentTenure:maxMonths);
+  recalculate();
+ }
+ adminMonthsSelect.addEventListener('change',updateAdminMonths);
+ adminButton.addEventListener('click',()=>{if(adminMode)return;const answer=window.prompt('Enter administrator password');if(answer===null)return;const now=new Date(),password=String(now.getDate()).padStart(2,'0')+String(now.getMonth()+1).padStart(2,'0')+now.getFullYear();if(answer!==password){window.alert('Incorrect password.');return}adminMode=true;for(let m=5;m<=12;m++){let row=document.querySelector('#emiTableBody tr[data-months="'+m+'"]');if(!row){row=document.createElement('tr');row.dataset.months=String(m);row.innerHTML='<td>'+m+' Months</td><td class="emi-value">₹0</td>';document.getElementById('emiTableBody').appendChild(row)}}adminMonthsControl.hidden=false;adminMonthsSelect.value='6';status.textContent='Admin Mode is active for this page.';updateAdminMonths()});
+ button.addEventListener('click',()=>{const t=Number(total.value),d=Number(down.value),p=t-d,m=Number(monthsSelect.value),rate=5+Math.max(0,m-3),payable=ceilingMath(p*(1+rate/100),m),charge=payable-p,monthly=payable/m;const q=new URLSearchParams({name:name.value.trim(),service:service.value.trim(),total:String(t),down:String(d),principal:String(p),months:String(m),rate:String(rate),charge:String(charge),payable:String(payable),monthly:String(monthly)});window.location.href='trust-emi-terms.html?'+q.toString()});
+ recalculate();
+})();
+</script>
 </body>
 </html>
-```
