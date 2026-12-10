@@ -15,7 +15,7 @@
 
   <link
     rel="icon"
-    href="favicon.ico?v=2"
+    href="images/favicon.ico"
     type="image/x-icon"
   >
 
@@ -588,7 +588,7 @@
 .agreement-signatures .signature-lines{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:22px 0}
 .agreement-signatures .signature-lines div{border-top:1px solid #8062a8;padding-top:7px;text-align:center}
 @media print{
- @page{size:A4 portrait;margin:15mm 17mm;@bottom-center{content:'Page ' counter(page) ' of ' counter(pages);font:8pt Arial,Helvetica,sans-serif;color:#6d6576}}
+ @page{size:A4 portrait;margin:9mm 13mm 13mm;@bottom-center{content:'Page ' counter(page) ' of ' counter(pages);font:8pt Arial,Helvetica,sans-serif;color:#6d6576}}
  html,body{background:#fff!important;color:#2d2636!important;font:10pt/1.4 Arial,Helvetica,sans-serif!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .page{max-width:none!important;padding:0!important;margin:0!important}
  .logo-container,.back-button,.contact-section,.site-footer-links,.footer-note,.agreement-actions{display:none!important}
@@ -609,7 +609,25 @@
  .terms-card,.welcome-note,.agreement-summary,.agreement-signatures,.approval-notice,.term-section p,.term-section li,.term-section ul,.term-section strong{color:#000!important}
  .terms-card *,.welcome-note *,.agreement-summary p,.agreement-table td{color:#000!important}
  .term-section h2,.agreement-summary h2{color:#4e3b65!important}
- a{color:inherit!important;text-decoration:none!important}
+ a{color:inherit!important;text-decoration:none!important} .page{font-size:8.2pt!important;line-height:1.2!important}
+ .hero{padding-bottom:3mm!important;margin-bottom:3mm!important}
+ .hero h1{font-size:13.5pt!important}
+ .hero::after{margin-top:1mm!important;font-size:7pt!important}
+ .welcome-note,.terms-card,.agreement-summary{padding:3mm!important;margin-bottom:3mm!important}
+ .agreement-summary h2{font-size:10pt!important;margin:0 0 2mm!important}
+ .agreement-table{font-size:7.8pt!important}
+ .agreement-table th,.agreement-table td{padding:1mm 1.5mm!important}
+ .terms-card{padding:3mm!important}
+ .term-section{break-inside:avoid;page-break-inside:avoid;padding-bottom:2mm!important;margin-bottom:2mm!important}
+ .term-section h2{font-size:9pt!important;line-height:1.15!important;margin:0 0 1.5mm!important}
+ .term-section h2::before{width:3px!important;height:9pt!important;margin-right:5px!important;vertical-align:0!important}
+ .term-section p,.term-section ul,.term-section li{font-size:8.1pt!important;line-height:1.18!important;margin:1mm 0!important}
+ .term-section ul{padding-left:4mm!important}
+ .print-page-2-start{break-before:page!important;page-break-before:always!important}
+ .print-page-3-start{break-before:page!important;page-break-before:always!important}
+ .agreement-signatures{margin-top:6mm!important}
+ .agreement-signatures .signature-lines{gap:7mm!important;margin-bottom:5mm!important}
+ .agreement-signatures .signature-block,.agreement-signatures .signature-lines div{padding-top:14mm!important}
 }
 .approval-notice{max-width:850px;margin:10px auto 26px;padding:12px 14px;border-left:4px solid #8062a8;background:#f8f5fb;color:#2d2636;font-size:13px;line-height:1.5}
 .agreement-signatures{display:none}
@@ -801,7 +819,7 @@
       <div class="term-section"><h2>Loan Disbursement</h2><p>M/S Lightworkers Brahamaputra will give the loan amount in cash, payable to MCKS PRANIC HEALING TRUST OF ASSAM.</p></div>
       <!-- 3 -->
 
-      <div class="term-section">
+      <div class="term-section print-page-2-start">
 
         <h2>
           3. Passing of Ownership
@@ -912,7 +930,7 @@
 
       <!-- 7 -->
 
-      <div class="term-section">
+      <div class="term-section print-page-3-start">
 
         <h2>
           7. Return and Refund Policy
