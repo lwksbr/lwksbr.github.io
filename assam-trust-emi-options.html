@@ -1022,7 +1022,7 @@ h1 span {
   </section>
 
 
-<section class="admin-access" aria-label="Administrator access"><button type="button" id="adminModeButton" class="admin-mode-button">Admin Mode</button><label id="adminMonthsControl" class="admin-months-control" for="adminVisibleMonths" hidden>Show EMI options up to<select id="adminVisibleMonths"><option value="2">2 Months</option><option value="3">3 Months</option><option value="4">4 Months</option><option value="5">5 Months</option><option value="6" selected>6 Months</option><option value="7">7 Months</option><option value="8">8 Months</option><option value="9">9 Months</option><option value="10">10 Months</option><option value="11">11 Months</option><option value="12">12 Months</option></select></label></section>
+<section class="admin-access" aria-label="Extended EMI options"><button type="button" id="adminModeButton" class="admin-mode-button" aria-label="Show extended EMI options" aria-pressed="false">Admin Mode</button><label id="adminMonthsControl" class="admin-months-control" for="adminVisibleMonths" hidden>Show EMI options up to<select id="adminVisibleMonths"><option value="2">2 Months</option><option value="3">3 Months</option><option value="4">4 Months</option><option value="5">5 Months</option><option value="6" selected>6 Months</option><option value="7">7 Months</option><option value="8">8 Months</option><option value="9">9 Months</option><option value="10">10 Months</option><option value="11">11 Months</option><option value="12">12 Months</option></select></label></section>
 </main>
 
 
@@ -1154,7 +1154,7 @@ calculateEMI();
 <script>
 (function(){
  const name=document.getElementById('customerName'),service=document.getElementById('serviceName'),total=document.getElementById('totalAmount'),down=document.getElementById('downPayment'),downPaymentError=document.getElementById('downPaymentError'),principal=document.getElementById('amount'),monthsSelect=document.getElementById('agreementMonths'),button=document.getElementById('prepareAgreement'),status=document.getElementById('agreementStatus'),adminButton=document.getElementById('adminModeButton'),adminMonthsControl=document.getElementById('adminMonthsControl'),adminMonthsSelect=document.getElementById('adminVisibleMonths');
- let adminMode=false;
+ let adminMode=false; // Convenience UI toggle only; it is not authentication.
  const money=n=>Math.round(n).toLocaleString('en-IN');
  function ceilingMath(n,s){return Math.ceil(n/s)*s}
  [...document.querySelectorAll('#emiTableBody tr')].forEach((row,index)=>{const m=index+2;row.dataset.months=String(m);row.hidden=m>4});
@@ -1178,8 +1178,8 @@ calculateEMI();
   recalculate();
  }
  adminMonthsSelect.addEventListener('change',updateAdminMonths);
- adminButton.addEventListener('click',()=>{if(adminMode)return;const answer=window.prompt('Enter administrator password');if(answer===null)return;const now=new Date(),password=String(now.getDate()).padStart(2,'0')+String(now.getMonth()+1).padStart(2,'0')+now.getFullYear();if(answer!==password){window.alert('Incorrect password.');return}adminMode=true;for(let m=5;m<=12;m++){let row=document.querySelector('#emiTableBody tr[data-months="'+m+'"]');if(!row){row=document.createElement('tr');row.dataset.months=String(m);row.innerHTML='<td>'+m+' Months</td><td class="emi-value">₹0</td>';document.getElementById('emiTableBody').appendChild(row)}}adminMonthsControl.hidden=false;adminMonthsSelect.value='6';status.textContent='Admin Mode is active for this page.';updateAdminMonths()});
- button.addEventListener('click',()=>{const t=Number(total.value),d=Number(down.value),p=t-d,m=Number(monthsSelect.value),rate=5+Math.max(0,m-3),payable=ceilingMath(p*(1+rate/100),m),charge=payable-p,monthly=payable/m;const q=new URLSearchParams({name:name.value.trim(),service:service.value.trim(),total:String(t),down:String(d),principal:String(p),months:String(m),rate:String(rate),charge:String(charge),payable:String(payable),monthly:String(monthly)});window.location.href='assam-trust-emi-terms.html?'+q.toString()});
+adminButton.addEventListener('click',()=>{if(adminMode)return;adminMode=true;for(let m=5;m<=12;m++){let row=document.querySelector('#emiTableBody tr[data-months="'+m+'"]');if(!row){row=document.createElement('tr');row.dataset.months=String(m);row.innerHTML='<td>'+m+' Months</td><td class="emi-value">₹0</td>';document.getElementById('emiTableBody').appendChild(row)}}adminButton.setAttribute('aria-pressed','true');adminButton.textContent='Admin Mode Enabled';adminMonthsControl.hidden=false;adminMonthsSelect.value='6';status.textContent='Admin Mode is enabled as a convenience control. Use extended terms only with approval.';updateAdminMonths()});
+ button.addEventListener('click',()=>{const t=Number(total.value),d=Number(down.value),p=t-d,m=Number(monthsSelect.value),rate=5+Math.max(0,m-3),payable=ceilingMath(p*(1+rate/100),m),charge=payable-p,monthly=payable/m;const agreement={flow:'assam-trust',name:name.value.trim(),service:service.value.trim(),total:t,down:d,principal:p,months:m,rate,charge,payable,monthly,createdAt:Date.now()};try{sessionStorage.setItem('emiAgreementData:assam-trust',JSON.stringify(agreement));window.location.href='assam-trust-emi-terms.html'}catch(error){console.error('Unable to prepare the agreement:',error);status.textContent='Could not save agreement details in this browser tab. Please allow session storage and try again.'}});
  recalculate();
 })();
 </script>

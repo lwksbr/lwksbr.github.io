@@ -609,25 +609,23 @@
  .terms-card,.welcome-note,.agreement-summary,.agreement-signatures,.approval-notice,.term-section p,.term-section li,.term-section ul,.term-section strong{color:#000!important}
  .terms-card *,.welcome-note *,.agreement-summary p,.agreement-table td{color:#000!important}
  .term-section h2,.agreement-summary h2{color:#4e3b65!important}
- a{color:inherit!important;text-decoration:none!important} .page{font-size:8.2pt!important;line-height:1.2!important}
+ a{color:inherit!important;text-decoration:none!important} .page{font-size:9pt!important;line-height:1.3!important}
  .hero{padding-bottom:3mm!important;margin-bottom:3mm!important}
  .hero h1{font-size:13.5pt!important}
  .hero::after{margin-top:1mm!important;font-size:7pt!important}
  .welcome-note,.terms-card,.agreement-summary{padding:3mm!important;margin-bottom:3mm!important}
  .agreement-summary h2{font-size:10pt!important;margin:0 0 2mm!important}
- .agreement-table{font-size:7.8pt!important}
- .agreement-table th,.agreement-table td{padding:1mm 1.5mm!important}
- .terms-card{padding:3mm!important}
- .term-section{break-inside:avoid;page-break-inside:avoid;padding-bottom:2mm!important;margin-bottom:2mm!important}
- .term-section h2{font-size:9pt!important;line-height:1.15!important;margin:0 0 1.5mm!important}
+ .agreement-table{font-size:8.5pt!important}
+ .agreement-table th,.agreement-table td{padding:1.2mm 1.5mm!important}
+ .terms-card{border:0!important;padding:0!important;margin-bottom:3mm!important}
+ .term-section{break-inside:avoid;page-break-inside:avoid;padding-bottom:2.5mm!important;margin-bottom:3mm!important;orphans:2;widows:2}
+ .term-section h2{font-size:10pt!important;line-height:1.2!important;margin:0 0 2mm!important}
  .term-section h2::before{width:3px!important;height:9pt!important;margin-right:5px!important;vertical-align:0!important}
- .term-section p,.term-section ul,.term-section li{font-size:8.1pt!important;line-height:1.18!important;margin:1mm 0!important}
+ .term-section p,.term-section ul,.term-section li{font-size:9pt!important;line-height:1.3!important;margin:1.5mm 0!important}
  .term-section ul{padding-left:4mm!important}
- .print-page-2-start{break-before:page!important;page-break-before:always!important}
- .print-page-3-start{break-before:page!important;page-break-before:always!important}
- .agreement-signatures{margin-top:6mm!important}
+ .agreement-signatures{margin-top:10mm!important;page-break-inside:avoid}
  .agreement-signatures .signature-lines{gap:7mm!important;margin-bottom:5mm!important}
- .agreement-signatures .signature-block,.agreement-signatures .signature-lines div{padding-top:14mm!important}
+ .agreement-signatures .signature-block,.agreement-signatures .signature-lines div{padding-top:16mm!important}
 }
 .approval-notice{max-width:850px;margin:10px auto 26px;padding:12px 14px;border-left:4px solid #8062a8;background:#f8f5fb;color:#2d2636;font-size:13px;line-height:1.5}
 .agreement-signatures{display:none}
@@ -1089,25 +1087,34 @@
 
 <script>
 (function(){
- const params=new URLSearchParams(window.location.search),keys=['name','service','total','down','principal','months','rate','charge','payable','monthly'];
- const hasData=keys.every(k=>params.has(k)&&params.get(k)!=='');
+ const expectedFlow='assam-trust',storageKey='emiAgreementData:assam-trust',maxAgeMs=8*60*60*1000;
  const startDateInput=document.getElementById('emiStartDate'),startDatePrint=document.getElementById('emiStartDatePrint');
  function updateStartDatePrint(){const value=startDateInput.value;startDatePrint.textContent=value?value.slice(8,10)+'/'+value.slice(5,7)+'/'+value.slice(0,4):''}
  startDateInput.addEventListener('input',updateStartDatePrint);
  startDateInput.addEventListener('change',updateStartDatePrint);
  updateStartDatePrint();
  const format=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
- if(hasData){
-  document.querySelector('[data-agreement="name"]').textContent=params.get('name');
-  document.querySelector('[data-agreement=service]').textContent=params.get('service');
-  ['total','down','principal','charge','payable','monthly'].forEach(k=>document.querySelector('[data-agreement="'+k+'"]').textContent=format(params.get(k)));
-  document.querySelector('[data-agreement="months"]').textContent=params.get('months')+' Months';
-  document.querySelector('[data-agreement="rate"]').textContent=Number(params.get('rate')).toFixed(2)+'%';
-  document.getElementById('agreementPrompt').hidden=true;
-  document.getElementById('printAgreement').addEventListener('click',()=>window.print());
+ const prompt=document.getElementById('agreementPrompt'),printButton=document.getElementById('printAgreement'),signatures=document.getElementById('agreementSignatures');
+ let data=null,valid=false;
+ try{
+  const raw=sessionStorage.getItem(storageKey);
+  if(raw){data=JSON.parse(raw);const now=Date.now(),t=Number(data.total),d=Number(data.down),p=Number(data.principal),m=Number(data.months),rate=5+Math.max(0,m-3),payable=Math.ceil((p*(1+rate/100))/m)*m,age=now-Number(data.createdAt);
+   valid=data.flow===expectedFlow&&typeof data.name==='string'&&data.name.trim().length>0&&data.name.trim().length<=80&&typeof data.service==='string'&&data.service.trim().length>0&&data.service.trim().length<=100&&Number.isSafeInteger(t)&&t>0&&Number.isSafeInteger(d)&&d>=0&&d<t&&Number.isSafeInteger(p)&&p===t-d&&Number.isSafeInteger(m)&&m>=2&&m<=12&&Number(data.rate)===rate&&Number.isSafeInteger(Number(data.payable))&&Number(data.payable)===payable&&Number(data.charge)===payable-p&&Number.isSafeInteger(Number(data.monthly))&&Number(data.monthly)===payable/m&&Number.isFinite(age)&&age>=0&&age<=maxAgeMs;
+  }
+ }catch(error){console.error('Unable to read agreement details:',error)}
+ if(valid){
+  document.querySelector('[data-agreement="name"]').textContent=data.name.trim();
+  document.querySelector('[data-agreement=service]').textContent=data.service.trim();
+  ['total','down','principal','charge','payable','monthly'].forEach(k=>document.querySelector('[data-agreement="'+k+'"]').textContent=format(data[k]));
+  document.querySelector('[data-agreement="months"]').textContent=data.months+' Months';
+  document.querySelector('[data-agreement="rate"]').textContent=Number(data.rate).toFixed(2)+'%';
+  prompt.hidden=true;
+  printButton.addEventListener('click',()=>window.print());
  }else{
-  document.getElementById('printAgreement').disabled=true;
-  document.getElementById('agreementSignatures').hidden=true;
+  prompt.textContent='Agreement details are missing, expired, or invalid. Return to the EMI Options page and prepare the agreement again.';
+  printButton.disabled=true;
+  signatures.hidden=true;
+  try{sessionStorage.removeItem(storageKey)}catch(error){console.error('Unable to clear invalid agreement details:',error)}
  }
 })();
 </script>
