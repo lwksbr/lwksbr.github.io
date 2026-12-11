@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#321239">
+  <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+  <title>All Pages | GMCKS Lightworkers Brahamaputra</title>
+  <style>
+    :root { color-scheme: dark; --bg:#321239; --cyan:#009acb; --green:#98cb65; --white:#fff; --muted:rgba(255,255,255,.72); --card:rgba(255,255,255,.075); --line:rgba(255,255,255,.14); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--white); font-family:Inter,Arial,Helvetica,sans-serif; background:radial-gradient(circle at 12% 4%,rgba(0,154,203,.18),transparent 32%),radial-gradient(circle at 90% 90%,rgba(152,203,101,.13),transparent 34%),var(--bg); }
+    .page { width:min(100%,1080px); margin:auto; padding:30px 18px 52px; }
+    .brand { display:flex; justify-content:center; align-items:center; gap:18px; margin:5px auto 30px; }
+    .brand img { height:70px; width:auto; object-fit:contain; }
+    .repo-link { text-align:center; margin:0 0 20px; }
+    .repo-link a { color:var(--green); font-size:14px; text-decoration:none; }
+    .repo-link a:hover { color:var(--white); text-decoration:underline; }
+    header { text-align:center; margin:0 auto 28px; }
+    .eyebrow { color:var(--green); font-size:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; margin-bottom:9px; }
+    h1 { font-size:clamp(30px,6vw,44px); margin:0 0 10px; line-height:1.12; }
+    h1 span { color:var(--cyan); }
+    header p { color:var(--muted); margin:0; line-height:1.6; }
+    .toolbar { position:sticky; top:0; z-index:2; padding:12px 0; background:linear-gradient(var(--bg) 74%,transparent); }
+    .search-wrap { position:relative; max-width:680px; margin:0 auto; }
+    .search-wrap svg { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
+    #search { display:block; width:100%; padding:15px 48px 15px 46px; color:var(--white); font:inherit; font-size:16px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.09); outline:none; box-shadow:0 8px 28px rgba(0,0,0,.12); }
+    #search:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(0,154,203,.2); }
+    #search::placeholder { color:rgba(255,255,255,.55); }
+    #clear { display:none; position:absolute; right:9px; top:50%; transform:translateY(-50%); border:0; border-radius:8px; padding:7px 10px; color:var(--white); background:rgba(255,255,255,.12); font:inherit; cursor:pointer; }
+    #clear:hover { background:rgba(255,255,255,.2); }
+    .result-count { color:var(--muted); text-align:center; font-size:13px; margin:8px 0 18px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:13px; }
+    .card { display:flex; flex-direction:column; min-height:142px; padding:18px; border:1px solid var(--line); border-radius:15px; color:inherit; text-decoration:none; background:var(--card); transition:transform .16s ease,border-color .16s ease,background .16s ease; }
+    .card:hover, .card:focus-visible { transform:translateY(-2px); border-color:rgba(0,154,203,.65); background:rgba(255,255,255,.11); outline:none; }
+    .card h2 { margin:0 0 8px; font-size:17px; line-height:1.35; }
+    .card p { color:var(--muted); margin:0 0 14px; font-size:14px; line-height:1.5; }
+    .filename { margin-top:auto; color:var(--green); font-size:12px; overflow-wrap:anywhere; }
+    .empty { display:none; text-align:center; color:var(--muted); padding:44px 16px; border:1px dashed var(--line); border-radius:15px; }
+    footer { margin-top:28px; text-align:center; color:rgba(255,255,255,.5); font-size:12px; }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="brand" aria-label="Lightworkers Brahamaputra">
+      <img src="images/lwks-logo.png" alt="Lightworkers Brahamaputra logo"><img src="images/ph-logo.png" alt="Pranic Healing logo">
+    </div>
+    <p class="repo-link"><a href="https://github.com/lwksbr/lwksbr.github.io" target="_blank" rel="noopener noreferrer">View this site on GitHub <span aria-hidden="true">↗</span></a></p>
+    <header>
+      <div class="eyebrow">Lightworkers Brahamaputra</div>
+      <h1>All <span>Pages</span></h1>
+      <p>Browse the site directory and see what each page is for.</p>
+    </header>
+    <section aria-label="Search and page directory">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <input id="search" type="search" placeholder="Search pages or what they do…" autocomplete="off" aria-label="Search pages">
+          <button id="clear" type="button" aria-label="Clear search">Clear</button>
+        </div>
+      </div>
+      <div id="count" class="result-count" aria-live="polite"></div>
+      <div id="pages" class="grid"></div>
+      <div id="empty" class="empty">No pages match your search. Try a different word.</div>
+    </section>
+    <footer>Choose a page to open it.</footer>
+  </main>
+  <script>
+    const pageList = [
+      ["9-day-purification.html", "Navratri 9-Day Inner Purification Programme", "Daily information and resources for the nine-day Navratri inner purification programme."],
+      ["after_class_calc.html", "Payment Voucher & Invoice Generator", "Create a payment voucher or invoice after a class."],
+      ["assam_trust_bank.html", "Assam Trust Bank Details", "View bank transfer details for MCKS Pranic Healing Trust of Assam."],
+      ["assam_trust_pay.html", "Assam Trust Payment Options", "Choose a payment method for MCKS Pranic Healing Trust of Assam."],
+      ["assam_trust_upi.html", "Assam Trust UPI Payment", "Pay the Assam Trust by UPI and view the relevant payment details."],
+      ["assam-trust-emi-options.html", "Assam Trust EMI Options", "Review installment payment options for the Assam Trust."],
+      ["assam-trust-emi-terms.html", "Assam Trust EMI Terms", "Read the installment agreement terms for Assam Trust payments."],
+      ["bracelets.html", "Crystal Bracelets", "Browse information about crystal bracelets offered by the centre."],
+      ["card_payments.html", "Card Payment", "Make a card payment to GMCKS Lightworkers Brahamaputra."],
+      ["cash_report_pdf_generator.html", "Cash Report PDF Generator", "Prepare a cash report and generate it as a PDF."],
+      ["centre-related-work-base.html", "Centre Related Work Base", "Internal base page for centre-related work and resources."],
+      ["class_advance_ph.html", "Advanced Pranic Healing", "Learn about the Advanced Pranic Healing course."],
+      ["class_arhatic_ph.html", "Arhatic Yoga", "Learn about the Arhatic Yoga course."],
+      ["class_basic_ph.html", "Basic Pranic Healing", "Learn about the Basic Pranic Healing course."],
+      ["class_psychotherapy_ph.html", "Pranic Psychotherapy", "Learn about the Pranic Psychotherapy course."],
+      ["class_soul_ph.html", "Achieving Oneness with the Higher Soul", "Learn about the Achieving Oneness with the Higher Soul course."],
+      ["courses.html", "Courses", "Browse the centre’s courses and find course information."],
+      ["day1.html", "Day 1: Maa Shailputri", "Day one of the Navratri programme, focused on Maa Shailputri."],
+      ["day2.html", "Day 2: Maa Brahmacharini", "Day two of the Navratri programme, focused on Maa Brahmacharini."],
+      ["day3.html", "Day 3: Maa Chandraghanta", "Day three of the Navratri programme, focused on Maa Chandraghanta."],
+      ["day4.html", "Day 4: Maa Kushmanda", "Day four of the Navratri programme, focused on Maa Kushmanda."],
+      ["day5.html", "Day 5: Maa Skandamata", "Day five of the Navratri programme, focused on Maa Skandamata."],
+      ["day6.html", "Day 6: Maa Katyayani", "Day six of the Navratri programme, focused on Maa Katyayani."],
+      ["day7.html", "Day 7: Maa Kalaratri", "Day seven of the Navratri programme, focused on Maa Kalaratri."],
+      ["day8.html", "Day 8: Maa Mahagauri", "Day eight of the Navratri programme, focused on Maa Mahagauri."],
+      ["day9.html", "Day 9: Maa Siddhidatri", "Day nine of the Navratri programme, focused on Maa Siddhidatri."],
+      ["emi_payments.html", "EMI Payment", "Make an installment payment for a course or service."],
+      ["emi-help.html", "EMI Payments: Quick Guide", "Get help understanding installment payments and how to complete them."],
+      ["healing_log_pdf_generator.html", "Healing Log to PDF Generator", "Turn a healing log into a downloadable PDF."],
+      ["lwks_bank.html", "Lightworkers Bank Details", "View bank transfer details for Lightworkers Brahamaputra."],
+      ["lwks_pay.html", "Lightworkers Payment Options", "Choose a payment method for M/S Lightworkers Brahamaputra."],
+      ["lwks_upi.html", "Lightworkers UPI Payment", "Pay Lightworkers Brahamaputra by UPI and view payment details."],
+      ["lwks-emi-options.html", "Lightworkers EMI Options", "Review installment payment options for Lightworkers Brahamaputra."],
+      ["lwks-emi-terms.html", "Lightworkers EMI Terms", "Read the installment agreement terms for Lightworkers payments."],
+      ["lwks-terms-policies.html", "Lightworkers Terms & Policies", "Read terms and policies for M/S Lightworkers Brahamaputra."],
+      ["payments.html", "Payment", "Main payment page for GMCKS Lightworkers Brahamaputra."],
+      ["terms-policies.html", "Trust Terms & Policies", "Read terms and policies for Lightworkers Brahamaputra Trust."],
+      ["trust_bank.html", "Lightworkers Trust Bank Details", "View bank transfer details for Lightworkers Brahamaputra Trust."],
+      ["trust_pay.html", "Lightworkers Trust Payment Options", "Choose a payment method for Lightworkers Brahamaputra Trust."],
+      ["trust_terms.html", "Before You Proceed", "Review the trust’s information and requirements before continuing with payment."],
+      ["trust_upi.html", "Lightworkers Trust UPI Payment", "Pay Lightworkers Brahamaputra Trust by UPI and view payment details."],
+      ["trust-emi-options.html", "Lightworkers Trust EMI Options", "Review installment payment options for Lightworkers Brahamaputra Trust."],
+      ["trust-emi-terms.html", "Lightworkers Trust EMI Terms", "Read the installment agreement terms for Trust payments."],
+      ["all.html", "All Pages", "Search this directory to find any site page and learn what it is for."]
+    ];
+
+    const grid = document.getElementById("pages");
+    const search = document.getElementById("search");
+    const clear = document.getElementById("clear");
+    const count = document.getElementById("count");
+    const empty = document.getElementById("empty");
+
+    function renderPages() {
+      const query = search.value.trim().toLocaleLowerCase();
+      const matches = pageList.filter(([file, name, use]) => `${file} ${name} ${use}`.toLocaleLowerCase().includes(query));
+      grid.innerHTML = matches.map(([file, name, use]) => `
+        <a class="card" href="${file}">
+          <h2>${name}</h2>
+          <p>${use}</p>
+          <span class="filename">${file}</span>
+        </a>`).join("");
+      count.textContent = query ? `Showing ${matches.length} of ${pageList.length} pages` : `${pageList.length} pages`;
+      empty.style.display = matches.length ? "none" : "block";
+      grid.style.display = matches.length ? "grid" : "none";
+      clear.style.display = query ? "block" : "none";
+    }
+
+    search.addEventListener("input", renderPages);
+    clear.addEventListener("click", () => { search.value = ""; renderPages(); search.focus(); });
+    renderPages();
+  </script>
+</body>
+</html>
+
+
+
